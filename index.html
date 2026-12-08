@@ -144,11 +144,7 @@ select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,va
     <div>
       <div class="blk">
         <h2><small>00</small>Qui ets</h2>
-        <div class="g2">
-          <div><label class="f" for="name">El teu nom</label><input type="text" id="name" maxlength="40" autocomplete="given-name"></div>
-          <div><label class="f" for="pax">Quants veniu?</label><input type="number" id="pax" min="1" max="12" value="1" inputmode="numeric"></div>
-        </div>
-        <p class="hint">Si vens amb parella o fills, compta'ls: així ajustem les quantitats.</p>
+        <label class="f" for="name">El teu nom</label><input type="text" id="name" maxlength="40" autocomplete="given-name">
       </div>
       <div class="blk"><h2><small>01</small>Entrants i pica-pica</h2><p class="hint">Tria els teus 3 preferits.</p><div class="g3" id="ent"></div></div>
       <div class="blk"><h2><small>02</small>Primer plat</h2><div class="fixed">Sopa de galets <span>Decidit. No es vota.</span></div></div>
@@ -168,7 +164,7 @@ select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,va
 
 <style>
 .res{padding:clamp(22px,4vw,36px) 0}
-.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:26px}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-bottom:26px}
 .stat small{display:block;color:var(--soft);font-size:12px;text-transform:uppercase}
 .stat b{display:block;font-weight:400;font-size:clamp(34px,6vw,56px);line-height:1}
 .stat input{font-size:28px;min-height:52px;max-width:160px;margin-top:4px}
@@ -293,8 +289,8 @@ document.querySelectorAll('select').forEach(s=>s.addEventListener('change',()=>{
 const FIELDS=['ent1','ent2','ent3','seg','pos','bp','bc','bd'];
 function readSel(id){const v=$(id).value;if(v===OTRO){const t=$(id+'-o').value.trim();return t?'x:'+t.slice(0,60):''}return v}
 function setSel(id,v){const s=$(id),o=$(id+'-o');if(!v){s.value='';return}if(v.startsWith('x:')){s.value=OTRO;o.value=v.slice(2);o.classList.add('on')}else s.value=byId[v]?v:''}
-function collect(){const v={id:me,name:$('name').value.trim().slice(0,40),pax:Math.min(12,Math.max(1,parseInt($('pax').value)||1)),alerg:$('alerg').value.trim().slice(0,200)};FIELDS.forEach(f=>v[f]=readSel(f));return v}
-function fill(v){$('name').value=v.name||'';$('pax').value=v.pax||1;$('alerg').value=v.alerg||'';FIELDS.forEach(f=>setSel(f,v[f]||''))}
+function collect(){const v={id:me,name:$('name').value.trim().slice(0,40),pax:1,alerg:$('alerg').value.trim().slice(0,200)};FIELDS.forEach(f=>v[f]=readSel(f));return v}
+function fill(v){$('name').value=v.name||'';$('alerg').value=v.alerg||'';FIELDS.forEach(f=>setSel(f,v[f]||''))}
 function msg(h){const m=$('msg');m.innerHTML=h;m.classList.add('on')}
 
 let votes=[],filled=false,paxOv=null,adminKey=store.get('dinar-nadal-admin')||'';
@@ -302,8 +298,10 @@ let votes=[],filled=false,paxOv=null,adminKey=store.get('dinar-nadal-admin')||''
 $('form').addEventListener('submit',async e=>{
   e.preventDefault();
   const v=collect(),ents=[v.ent1,v.ent2,v.ent3].filter(Boolean);
-  if(!v.name)return msg('<span class="err">Posa el teu nom, que així sabem qui ha votat.</span>');
-  if(!ents.length||!v.seg||!v.pos||!v.bp||!v.bc||!v.bd)return msg('<span class="err">Et falta triar algun plat o beguda.</span>');
+  if(!v.name){$('name').style.borderColor='var(--acc)';$('name').scrollIntoView({block:'center',behavior:'smooth'});return msg('<span class="err">Posa el teu nom, que així sabem qui ha votat.</span>')}$('name').style.borderColor='';
+  const miss=[[!ents.length,'ent1','els entrants'],[!v.seg,'seg','el segon plat'],[!v.pos,'pos','el postre'],[!v.bp,'bp','la beguda del pica-pica'],[!v.bc,'bc','la beguda per dinar'],[!v.bd,'bd','el digestiu']].filter(x=>x[0]);
+  document.querySelectorAll('select').forEach(x=>x.style.borderColor='');
+  if(miss.length){miss.forEach(x=>$(x[1]).style.borderColor='var(--acc)');$(miss[0][1]).scrollIntoView({block:'center',behavior:'smooth'});$(miss[0][1]).focus({preventScroll:true});return msg('<span class="err">Et falta triar: '+miss.map(x=>x[2]).join(', ')+'. T’ho hem marcat en taronja.</span>')}
   if(new Set(ents).size<ents.length)return msg('<span class="err">Has repetit un entrant: tria’n tres de diferents.</span>');
   const b=$('send');b.disabled=true;b.textContent='Desant…';
   try{
@@ -322,7 +320,7 @@ function fmt(q,u){if(u==='ud')return Math.max(1,Math.ceil(q-1e-9))+' u.';const b
 const tile=k=>`<img loading="lazy" src="${IMG(TILE[k])}" alt="">`;
 
 function render(){
-  const body=$('resbody'),pax=votes.reduce((s,v)=>s+(Number(v.pax)||1),0);
+  const body=$('resbody'),pax=votes.length;
   if(!votes.length){body.innerHTML='<p class="empty">Encara no ha votat ningú. Passa l’enllaç i els resultats apareixeran aquí.</p>';return}
   const N=paxOv||pax;
   const tE=tally(['ent1','ent2','ent3']),tS=tally(['seg']),tP=tally(['pos']);
@@ -341,7 +339,7 @@ function render(){
   const dn=k=>drinks[k].map(d=>`<p>${esc(byId[d.id][1])}</p>`).join('')||'<p>—</p>';
   const all=rows.concat(drows);
   body.innerHTML=`
-  <div class="stats"><div class="stat"><small>Han votat</small><b>${votes.length}</b></div><div class="stat"><small>Persones</small><b>${pax}</b></div><div class="stat"><small>Cuinar per a</small><input type="number" id="paxo" min="1" max="200" value="${N}" aria-label="Comensals per a les quantitats"></div></div>
+  <div class="stats"><div class="stat"><small>Han votat</small><b>${votes.length}</b></div><div class="stat"><small>Cuinar per a</small><input type="number" id="paxo" min="1" max="200" value="${N}" aria-label="Comensals per a les quantitats"></div></div>
   <div class="menu"><h2>Menú de Nadal <span class="note" style="font-size:13px;text-transform:none">· segons els vots, ara mateix</span></h2><div class="mg">
    <div>${tile('ent')}<small>01 · Entrants</small>${ents.map(id=>`<p>${esc(byId[id][1])}</p>`).join('')||'<p>—</p>'}</div>
    <div>${tile('pri')}<small>02 · Primer</small><p>Sopa de galets</p><small>Pica-pica</small>${dn('bp')}</div>
@@ -358,7 +356,7 @@ function render(){
   <p><button class="btn ghost" type="button" id="copyshop">Copiar la llista</button></p>
   ${alerg.length?`<h3>A tenir en compte</h3><table><tbody>${alerg.map(([n,a])=>`<tr><td>${esc(n)}</td><td>${esc(a)}</td></tr>`).join('')}</tbody></table>`:''}
   ${others.length?`<h3>Altres propostes escrites</h3><p class="note">No entren al càlcul d’ingredients.</p><p>${others.map(esc).join(' · ')}</p>`:''}
-  <h3>Qui ha votat</h3><div class="who">${votes.map(v=>`<span>${esc(v.name||'Sense nom')}${(v.pax||1)>1?' +'+((v.pax||1)-1):''}${adminKey?`<button type="button" data-del="${esc(v._id)}" aria-label="Esborrar el vot de ${esc(v.name)}">×</button>`:''}</span>`).join('')}</div>`;
+  <h3>Qui ha votat</h3><div class="who">${votes.map(v=>`<span>${esc(v.name||'Sense nom')}${adminKey?`<button type="button" data-del="${esc(v._id)}" aria-label="Esborrar el vot de ${esc(v.name)}">×</button>`:''}</span>`).join('')}</div>`;
   $('paxo').onchange=e=>{const n=parseInt(e.target.value);paxOv=n>0?n:null;render()};
   $('copyshop').onclick=async e=>{const t='Dinar de Nadal – llista de la compra ('+N+' persones)\n'+all.map(r=>'• '+r[0]+': '+r[1]).join('\n');try{await navigator.clipboard.writeText(t);e.target.textContent='Llista copiada!'}catch(x){e.target.textContent='No s’ha pogut copiar'}};
   body.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{
