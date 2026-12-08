@@ -49,7 +49,7 @@ button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
 <div class="wrap">
   <header class="nav">
     <div class="logo" aria-hidden="true">PG</div>
-    <nav class="pills"><a class="pill" href="#votar" id="t-votar">Votar</a><a class="pill" href="#resultats" id="t-res">Resultats</a><a class="pill" href="#info">On i quan</a><span class="pill o">19.12</span></nav>
+    <nav class="pills"><a class="pill" href="#votar" id="t-votar">Votar</a><a class="pill" href="#info">On i quan</a><span class="pill o">19.12</span></nav>
   </header>
   <hr>
   <p class="intro">Dinar de Nadal a casa d'en Peculiar Guallar. Dissabte <b>19 de desembre</b> a la una. Tinent Flomesa 32, segona, Barcelona. Primer plat: sopa de galets. La resta, ho decidim entre tots.</p>
@@ -198,13 +198,15 @@ td.q{text-align:right;white-space:nowrap}
 @media(max-width:480px){.stats{grid-template-columns:1fr 1fr}.stats .stat:last-child{grid-column:1/-1}}
 </style>
 <section id="v-res" class="res" hidden>
-  <p class="note" id="status">Carregant vots…</p>
+  <form id="login" hidden style="max-width:460px">
+    <h3>Resultats privats</h3>
+    <p class="note">Només l'amfitrió pot veure els resultats. Escriu la contrasenya.</p>
+    <input type="password" id="akey" aria-label="Contrasenya" autocomplete="current-password">
+    <p><button class="btn" type="submit">Veure resultats</button> <span id="loginmsg" class="err"></span></p>
+  </form>
+  <p class="note" id="status"></p>
   <div id="resbody"></div>
-  <details class="admin">
-    <summary>Mode amfitrió</summary>
-    <p class="note">Escriu la clau d'amfitrió (la variable ADMIN_KEY de Netlify) per poder esborrar vots repetits o de broma. Es guarda només en aquest navegador.</p>
-    <div class="g2"><input type="password" id="akey" aria-label="Clau d'amfitrió" autocomplete="off"><button class="btn ghost" type="button" id="asave">Desar</button></div>
-  </details>
+  <p id="logout" hidden><button class="btn ghost" type="button" id="out">Tancar sessió en aquest mòbil</button></p>
 </section>
 <hr>
 <p class="note" style="padding:18px 0 40px">Dinar de Nadal 2026 · Tinent Flomesa 32, 2a · Barcelona<br>Pintures de Zurbarán, Sánchez Cotán i Meléndez, de domini públic, via Wikimedia Commons.</p>
@@ -307,8 +309,8 @@ $('form').addEventListener('submit',async e=>{
   try{
     const r=await fetch(API,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(v)});
     if(!r.ok)throw new Error(r.status);
-    msg('<b>VOT DESAT!</b> Si tornes a entrar des d’aquest mòbil o ordinador, el pots canviar. Mira com va a <a href="#resultats">Resultats</a>.');
-    b.textContent='Actualitzar el meu vot';load();
+    msg('<b>VOT DESAT!</b> Gràcies! Si vols canviar-lo, torna a entrar des d’aquest mateix mòbil.');
+    b.textContent='Actualitzar el meu vot';
   }catch(err){msg('<span class="err">Ara mateix no s’ha pogut desar. Torna-ho a provar d’aquí a una estona.</span>');b.textContent='Enviar el meu vot'}
   b.disabled=false;
 });
@@ -366,20 +368,25 @@ function render(){
   });
 }
 
-async function load(){
-  try{
-    const r=await fetch(API,{cache:'no-store'});if(!r.ok)throw new Error(r.status);
-    const data=await r.json();votes=Array.isArray(data)?data.sort((a,b)=>(a.t||0)-(b.t||0)):[];
-    $('status').textContent='';
-    if(!filled){const mine=votes.find(v=>v._id===me);if(mine){fill(mine);$('send').textContent='Actualitzar el meu vot'}filled=true}
-    render();
-  }catch(e){$('status').textContent=location.protocol==='file:'?'Obre la web des de Netlify per veure i desar vots.':'No s’han pogut carregar els vots. Torna-ho a provar d’aquí a una estona.'}
+async function loadMine(){
+  try{const r=await fetch(API+'?id='+encodeURIComponent(me),{cache:'no-store'});if(!r.ok)return;const v=await r.json();if(v&&v.name){fill(v);$('send').textContent='Actualitzar el meu vot'}}catch(e){}
 }
-$('akey').value=adminKey;
-$('asave').onclick=()=>{adminKey=$('akey').value.trim();store.set('dinar-nadal-admin',adminKey);$('asave').textContent='Desat';render()};
+async function load(){
+  if(!adminKey){$('login').hidden=false;$('logout').hidden=true;$('resbody').innerHTML='';return}
+  try{
+    const r=await fetch(API,{cache:'no-store',headers:{'x-admin':adminKey}});
+    if(r.status===403){adminKey='';store.set('dinar-nadal-admin','');$('login').hidden=false;$('loginmsg').textContent='Contrasenya incorrecta.';$('resbody').innerHTML='';return}
+    if(!r.ok)throw new Error(r.status);
+    const data=await r.json();votes=Array.isArray(data)?data.sort((a,b)=>(a.t||0)-(b.t||0)):[];
+    $('status').textContent='';$('login').hidden=true;$('logout').hidden=false;
+    render();
+  }catch(e){$('status').textContent='No s’han pogut carregar els vots. Torna-ho a provar d’aquí a una estona.'}
+}
+$('login').addEventListener('submit',e=>{e.preventDefault();adminKey=$('akey').value.trim();$('loginmsg').textContent='';store.set('dinar-nadal-admin',adminKey);load()});
+$('out').onclick=()=>{adminKey='';store.set('dinar-nadal-admin','');$('akey').value='';load()};
 
-function route(){const r=location.hash==='#resultats';$('v-votar').hidden=r;$('v-res').hidden=!r;$('t-votar').removeAttribute('aria-current');$('t-res').removeAttribute('aria-current');(r?$('t-res'):$('t-votar')).setAttribute('aria-current','page');if(r){load();$('v-res').scrollIntoView({block:'start'})}}
-addEventListener('hashchange',route);route();load();
+function route(){const r=location.hash==='#resultats';$('v-votar').hidden=r;$('v-res').hidden=!r;$('t-votar').toggleAttribute('aria-current',!r);if(!r)$('t-votar').setAttribute('aria-current','page');if(r){load();$('v-res').scrollIntoView({block:'start'})}}
+addEventListener('hashchange',route);route();loadMine();
 setInterval(()=>{if(location.hash==='#resultats'&&!document.hidden)load()},20000);
 }
 </script>
