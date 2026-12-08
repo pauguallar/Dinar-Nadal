@@ -13,6 +13,13 @@ export default async (req) => {
   const store = getStore({ name: "vots-dinar-nadal", consistency: "strong" });
 
   if (req.method === "GET") {
+    const mine = new URL(req.url).searchParams.get("id");
+    if (mine) {
+      if (!/^[a-z0-9-]{8,40}$/i.test(mine)) return json(null);
+      return json(await store.get(mine, { type: "json" }));
+    }
+    const key = adminKey();
+    if (!key || req.headers.get("x-admin") !== key) return json({ error: "No autoritzat" }, 403);
     const { blobs } = await store.list();
     const vots = await Promise.all(blobs.map(async (b) => {
       const v = await store.get(b.key, { type: "json" });
@@ -28,7 +35,7 @@ export default async (req) => {
     if (!/^[a-z0-9-]{8,40}$/i.test(id)) return json({ error: "Identificador no vàlid" }, 400);
     const vot = {
       name: txt(body.name, 40),
-      pax: Math.min(12, Math.max(1, parseInt(body.pax) || 1)),
+      pax: 1,
       alerg: txt(body.alerg, 200),
       t: Date.now(),
     };
