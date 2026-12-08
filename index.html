@@ -49,7 +49,7 @@ button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
 <div class="wrap">
   <header class="nav">
     <div class="logo" aria-hidden="true">PG</div>
-    <nav class="pills"><a class="pill" href="#votar" id="t-votar">Votar</a><a class="pill" href="#info">On i quan</a><span class="pill o">19.12</span></nav>
+    <nav class="pills"><a class="pill" href="#votar" id="t-votar">Votar</a><a class="pill" href="#resultats" id="t-res">Resultats</a><a class="pill" href="#info">On i quan</a><span class="pill o">19.12</span></nav>
   </header>
   <hr>
   <p class="intro">Dinar de Nadal a casa d'en Peculiar Guallar. Dissabte <b>19 de desembre</b> a la una. Tinent Flomesa 32, segona, Barcelona. Primer plat: sopa de galets. La resta, ho decidim entre tots.</p>
@@ -200,7 +200,7 @@ td.q{text-align:right;white-space:nowrap}
 <section id="v-res" class="res" hidden>
   <form id="login" hidden style="max-width:460px">
     <h3>Resultats privats</h3>
-    <p class="note">Només l'amfitrió pot veure els resultats. Escriu la contrasenya.</p>
+    <p class="note">Els resultats són privats. Si en Peculiar t'ha passat la contrasenya, escriu-la aquí.</p>
     <input type="password" id="akey" aria-label="Contrasenya" autocomplete="current-password">
     <p><button class="btn" type="submit">Veure resultats</button> <span id="loginmsg" class="err"></span></p>
   </form>
@@ -385,7 +385,7 @@ async function load(){
 $('login').addEventListener('submit',e=>{e.preventDefault();adminKey=$('akey').value.trim();$('loginmsg').textContent='';store.set('dinar-nadal-admin',adminKey);load()});
 $('out').onclick=()=>{adminKey='';store.set('dinar-nadal-admin','');$('akey').value='';load()};
 
-function route(){const r=location.hash==='#resultats';$('v-votar').hidden=r;$('v-res').hidden=!r;$('t-votar').toggleAttribute('aria-current',!r);if(!r)$('t-votar').setAttribute('aria-current','page');if(r){load();$('v-res').scrollIntoView({block:'start'})}}
+function route(){const r=location.hash==='#resultats';$('v-votar').hidden=r;$('v-res').hidden=!r;$('t-votar').removeAttribute('aria-current');$('t-res').removeAttribute('aria-current');(r?$('t-res'):$('t-votar')).setAttribute('aria-current','page');if(r){load();$('v-res').scrollIntoView({block:'start'})}}
 addEventListener('hashchange',route);route();loadMine();
 setInterval(()=>{if(location.hash==='#resultats'&&!document.hidden)load()},20000);
 }
