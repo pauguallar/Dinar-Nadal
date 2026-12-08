@@ -148,8 +148,8 @@ select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,va
       </div>
       <div class="blk"><h2><small>01</small>Entrants i pica-pica</h2><p class="hint">Tria els teus 3 preferits.</p><div class="g3" id="ent"></div></div>
       <div class="blk"><h2><small>02</small>Primer plat</h2><div class="fixed">Sopa de galets <span>Decidit. No es vota.</span></div></div>
-      <div class="blk"><h2><small>03</small>Segon plat</h2><div id="seg"></div></div>
-      <div class="blk"><h2><small>04</small>Postres</h2><p class="hint">Torrons i cafè n'hi haurà segur. Vota el postre que vols a més.</p><div id="pos"></div></div>
+      <div class="blk"><h2><small>03</small>Segon plat</h2><div id="seg-box"></div></div>
+      <div class="blk"><h2><small>04</small>Postres</h2><p class="hint">Torrons i cafè n'hi haurà segur. Vota el postre que vols a més.</p><div id="pos-box"></div></div>
       <div class="blk"><h2><small>05</small>Begudes</h2><div class="g3" id="beb"></div></div>
       <div class="blk">
         <h2><small>06</small>Alguna cosa a tenir en compte</h2>
@@ -281,8 +281,8 @@ function sel(id,label,list,ph){
   return `<div><label class="f" for="${id}">${label}</label><select id="${id}" data-o="${id}-o"><option value="">Tria una opció…</option>${opts}<option value="${OTRO}">Una altra (escriu-la)…</option></select><input type="text" class="other" id="${id}-o" maxlength="60" placeholder="${ph}"></div>`;
 }
 $('ent').innerHTML=['1r','2n','3r'].map((o,i)=>sel('ent'+(i+1),o+' preferit',ENT,'Quin entrant proposes?')).join('');
-$('seg').innerHTML=sel('seg','El teu segon preferit',SEG,'Quin segon proposes?');
-$('pos').innerHTML=sel('pos','El teu postre preferit',POS,'Quin postre proposes?');
+$('seg-box').innerHTML=sel('seg','El teu segon preferit',SEG,'Quin segon proposes?');
+$('pos-box').innerHTML=sel('pos','El teu postre preferit',POS,'Quin postre proposes?');
 $('beb').innerHTML=Object.entries(BEB).map(([k,b])=>sel(k,b.t,b.o.map((d,i)=>[k+i,d[0],0]),'Quina beguda proposes?')).join('');
 document.querySelectorAll('select').forEach(s=>s.addEventListener('change',()=>{const o=$(s.dataset.o);o.classList.toggle('on',s.value===OTRO);if(s.value===OTRO)o.focus()}));
 
