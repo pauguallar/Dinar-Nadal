@@ -49,7 +49,7 @@ button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
 <div class="wrap">
   <header class="nav">
     <div class="logo" aria-hidden="true">PG</div>
-    <nav class="pills"><a class="pill" href="#votar" id="t-votar">Votar</a><a class="pill" href="#resultats" id="t-res">Resultats</a><a class="pill" href="#info">On i quan</a><span class="pill o">19.12</span></nav>
+    <nav class="pills"><a class="pill" href="#votar" id="t-votar">Votar</a><a class="pill" href="#resultats" id="t-res">Resultats</a><a class="pill" href="#diners" id="t-din">Diners</a><a class="pill" href="#info">On i quan</a><span class="pill o">19.12</span></nav>
   </header>
   <hr>
   <p class="intro">Dinar de Nadal a casa d'en Peculiar Guallar. Dissabte <b>19 de desembre</b> a la una. Tinent Flomesa 32, segona, Barcelona. Primer plat: sopa de galets. La resta, ho decidim entre tots.</p>
@@ -197,16 +197,71 @@ td.q{text-align:right;white-space:nowrap}
 @media(max-width:760px){.mg{grid-template-columns:1fr 1fr}.cols,.shop{grid-template-columns:1fr}}
 @media(max-width:480px){.stats{grid-template-columns:1fr 1fr}.stats .stat:last-child{grid-column:1/-1}}
 </style>
-<section id="v-res" class="res" hidden>
-  <form id="login" hidden style="max-width:460px">
-    <h3>Resultats privats</h3>
-    <p class="note">Els resultats són privats. Si en Peculiar t'ha passat la contrasenya, escriu-la aquí.</p>
+<section id="v-login" class="res" hidden>
+  <form id="login" style="max-width:460px">
+    <h3 id="logintitle">Resultats privats</h3>
+    <p class="note">Aquesta part és privada. Si en Peculiar t'ha passat la contrasenya, escriu-la aquí.</p>
     <input type="password" id="akey" aria-label="Contrasenya" autocomplete="current-password">
-    <p><button class="btn" type="submit">Veure resultats</button> <span id="loginmsg" class="err"></span></p>
+    <p><button class="btn" type="submit">Entrar</button> <span id="loginmsg" class="err"></span></p>
   </form>
+</section>
+<section id="v-res" class="res" hidden>
   <p class="note" id="status"></p>
   <div id="resbody"></div>
-  <p id="logout" hidden><button class="btn ghost" type="button" id="out">Tancar sessió en aquest mòbil</button></p>
+  <p><button class="btn ghost out" type="button">Tancar sessió en aquest mòbil</button></p>
+</section>
+
+<style>
+.dgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 32px}
+.chk{display:inline-flex;align-items:center;gap:6px;min-height:40px;font-size:12px;text-transform:uppercase;cursor:pointer}
+.chk input{width:20px;height:20px;accent-color:var(--acc)}
+.x{border:0;background:none;color:var(--acc);font-size:18px;min-width:40px;min-height:40px;cursor:pointer}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:10px}
+.ef{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:8px 10px}
+.ef label.f{margin:8px 0 4px}
+.tag{display:inline-block;font-size:11px;text-transform:uppercase;border:1px solid var(--rule);border-radius:99px;padding:1px 8px;color:var(--soft);white-space:nowrap}
+td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.pos{color:#2f7a3d}.neg{color:var(--acc)}
+.settle{list-style:none;padding:0;margin:8px 0}
+.settle li{padding:10px 0;border-bottom:1px solid var(--rule);font-size:15px}
+.settle b{font-weight:700}
+.scroll{overflow-x:auto}
+#dstats b{font-size:clamp(24px,5vw,44px)}
+#bal{min-width:520px}
+.mini{font-size:12px;color:var(--soft)}
+@media(max-width:760px){.dgrid,.ef{grid-template-columns:1fr}}
+</style>
+<section id="v-din" class="res" hidden>
+  <div class="stats" id="dstats" style="grid-template-columns:repeat(3,minmax(0,1fr))"></div>
+  <div class="dgrid">
+    <div>
+      <h3>01 · Qui hi ha</h3>
+      <p class="note">Desmarca <b>Menjar</b> o <b>Beure</b> si algú no ha de pagar aquella part. Per exemple, si l'Alberto és celíac i es porta el menjar, desmarca-li Menjar: només pagarà el beure.</p>
+      <div class="scroll"><table><tbody id="ppl"></tbody></table></div>
+      <form id="addp" class="row"><input type="text" id="pname" maxlength="40" placeholder="Nom" aria-label="Nom de la persona"><button class="btn ghost" type="submit">Afegir</button></form>
+      <p><button class="btn ghost" type="button" id="importv">Afegir els que han votat</button> <span class="mini" id="impmsg"></span></p>
+    </div>
+    <div>
+      <h3>02 · Despeses</h3>
+      <form id="adde">
+        <div class="ef">
+          <div><label class="f" for="ewhat">Concepte</label><input type="text" id="ewhat" maxlength="60" placeholder="Compra al Mercadona"></div>
+          <div><label class="f" for="eamt">Import (€)</label><input type="text" id="eamt" inputmode="decimal" placeholder="45,80"></div>
+          <div><label class="f" for="ecat">De què és</label><select id="ecat"><option value="menjar">Menjar</option><option value="beure">Beure</option><option value="tots">Altres (paga tothom)</option></select></div>
+          <div><label class="f" for="epay">Qui ha pagat</label><select id="epay"></select></div>
+        </div>
+        <p><button class="btn" type="submit">Afegir despesa</button> <span class="err" id="emsg"></span></p>
+      </form>
+      <div class="scroll"><table><tbody id="exps"></tbody></table></div>
+    </div>
+  </div>
+  <h3 style="margin-top:34px">03 · Quant toca a cadascú</h3>
+  <p class="note">El menjar es reparteix entre qui té marcat Menjar, el beure entre qui té marcat Beure, i "Altres" entre tothom. Saldo en verd: li han de tornar diners. En taronja: ha de pagar.</p>
+  <div class="scroll"><table id="bal"></table></div>
+  <h3 style="margin-top:28px">04 · Per quedar en paus</h3>
+  <ul class="settle" id="settle"></ul>
+  <p><button class="btn ghost" type="button" id="copyd">Copiar el resum per WhatsApp</button> <span class="mini" id="dsave"></span></p>
+  <p><button class="btn ghost out" type="button">Tancar sessió en aquest mòbil</button></p>
 </section>
 <hr>
 <p class="note" style="padding:18px 0 40px">Dinar de Nadal 2026 · Tinent Flomesa 32, 2a · Barcelona<br>Pintures de Zurbarán, Sánchez Cotán i Meléndez, de domini públic, via Wikimedia Commons.</p>
@@ -286,7 +341,7 @@ $('ent').innerHTML=['1r','2n','3r'].map((o,i)=>sel('ent'+(i+1),o+' preferit',ENT
 $('seg-box').innerHTML=sel('seg','El teu segon preferit',SEG,'Quin segon proposes?');
 $('pos-box').innerHTML=sel('pos','El teu postre preferit',POS,'Quin postre proposes?');
 $('beb').innerHTML=Object.entries(BEB).map(([k,b])=>sel(k,b.t,b.o.map((d,i)=>[k+i,d[0],0]),'Quina beguda proposes?')).join('');
-document.querySelectorAll('select').forEach(s=>s.addEventListener('change',()=>{const o=$(s.dataset.o);o.classList.toggle('on',s.value===OTRO);if(s.value===OTRO)o.focus()}));
+document.querySelectorAll('select[data-o]').forEach(s=>s.addEventListener('change',()=>{const o=$(s.dataset.o);o.classList.toggle('on',s.value===OTRO);if(s.value===OTRO)o.focus()}));
 
 const FIELDS=['ent1','ent2','ent3','seg','pos','bp','bc','bd'];
 function readSel(id){const v=$(id).value;if(v===OTRO){const t=$(id+'-o').value.trim();return t?'x:'+t.slice(0,60):''}return v}
@@ -371,23 +426,112 @@ function render(){
 async function loadMine(){
   try{const r=await fetch(API+'?id='+encodeURIComponent(me),{cache:'no-store'});if(!r.ok)return;const v=await r.json();if(v&&v.name){fill(v);$('send').textContent='Actualitzar el meu vot'}}catch(e){}
 }
+function needLogin(m){$('loginmsg').textContent=m||'';$('logintitle').textContent=location.hash==='#diners'?'Diners · privat':'Resultats privats';['v-votar','v-res','v-din'].forEach(i=>$(i).hidden=true);$('v-login').hidden=false;$('v-login').scrollIntoView({block:'start'})}
 async function load(){
-  if(!adminKey){$('login').hidden=false;$('logout').hidden=true;$('resbody').innerHTML='';return}
+  if(!adminKey)return needLogin();
   try{
     const r=await fetch(API,{cache:'no-store',headers:{'x-admin':adminKey}});
-    if(r.status===403){adminKey='';store.set('dinar-nadal-admin','');$('login').hidden=false;$('loginmsg').textContent='Contrasenya incorrecta.';$('resbody').innerHTML='';return}
+    if(r.status===403){adminKey='';store.set('dinar-nadal-admin','');return needLogin('Contrasenya incorrecta.')}
     if(!r.ok)throw new Error(r.status);
     const data=await r.json();votes=Array.isArray(data)?data.sort((a,b)=>(a.t||0)-(b.t||0)):[];
-    $('status').textContent='';$('login').hidden=true;$('logout').hidden=false;
-    render();
+    $('status').textContent='';render();
   }catch(e){$('status').textContent='No s’han pogut carregar els vots. Torna-ho a provar d’aquí a una estona.'}
 }
-$('login').addEventListener('submit',e=>{e.preventDefault();adminKey=$('akey').value.trim();$('loginmsg').textContent='';store.set('dinar-nadal-admin',adminKey);load()});
-$('out').onclick=()=>{adminKey='';store.set('dinar-nadal-admin','');$('akey').value='';load()};
+$('login').addEventListener('submit',e=>{e.preventDefault();adminKey=$('akey').value.trim();store.set('dinar-nadal-admin',adminKey);route()});
+document.querySelectorAll('.out').forEach(b=>b.onclick=()=>{adminKey='';store.set('dinar-nadal-admin','');$('akey').value='';route()});
 
-function route(){const r=location.hash==='#resultats';$('v-votar').hidden=r;$('v-res').hidden=!r;$('t-votar').removeAttribute('aria-current');$('t-res').removeAttribute('aria-current');(r?$('t-res'):$('t-votar')).setAttribute('aria-current','page');if(r){load();$('v-res').scrollIntoView({block:'start'})}}
+/* ---------- diners ---------- */
+const D={people:[],exp:[]};let dLoaded=false,saving=false,again=false;
+const eur=c=>(c/100).toLocaleString('ca-ES',{style:'currency',currency:'EUR'});
+const uidm=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const CATN={menjar:'Menjar',beure:'Beure',tots:'Altres'};
+async function dLoad(){
+  if(!adminKey)return needLogin();
+  try{
+    const r=await fetch('/api/diners',{cache:'no-store',headers:{'x-admin':adminKey}});
+    if(r.status===403){adminKey='';store.set('dinar-nadal-admin','');return needLogin('Contrasenya incorrecta.')}
+    if(!r.ok)throw new Error(r.status);
+    const d=await r.json();D.people=d.people||[];D.exp=d.exp||[];dLoaded=true;dRender();$('dsave').textContent='';
+  }catch(e){$('dsave').textContent='No s’han pogut carregar els comptes.'}
+}
+async function dSave(){
+  dRender();
+  if(saving){again=true;return}
+  saving=true;$('dsave').textContent='Desant…';
+  try{const r=await fetch('/api/diners',{method:'PUT',headers:{'content-type':'application/json','x-admin':adminKey},body:JSON.stringify({people:D.people,exp:D.exp})});if(!r.ok)throw new Error(r.status);$('dsave').textContent='Desat'}
+  catch(e){$('dsave').textContent='No s’ha pogut desar. Torna-ho a provar.'}
+  saving=false;if(again){again=false;dSave()}
+}
+function split(cents,ids){const o={};if(!ids.length)return o;const base=Math.floor(cents/ids.length);let rest=cents-base*ids.length;ids.forEach(id=>{o[id]=base+(rest-->0?1:0)});return o}
+function calc(){
+  const P=D.people,by={};P.forEach(p=>by[p.id]={menjar:0,beure:0,tots:0,owe:0,paid:0});
+  const tot={menjar:0,beure:0,tots:0},warn=[];
+  for(const e of D.exp){
+    tot[e.cat]+=e.cents;
+    const ids=P.filter(p=>e.cat==='tots'||p[e.cat]).map(p=>p.id);
+    if(!ids.length)warn.push(e.what||CATN[e.cat]);
+    const sh=split(e.cents,ids);for(const id in sh){by[id][e.cat]+=sh[id];by[id].owe+=sh[id]}
+    if(by[e.payer])by[e.payer].paid+=e.cents;
+  }
+  const nM=P.filter(p=>p.menjar).length,nB=P.filter(p=>p.beure).length,nA=P.length;
+  // liquidacions
+  const bal=P.map(p=>({id:p.id,name:p.name,v:by[p.id].paid-by[p.id].owe}));
+  const cr=bal.filter(x=>x.v>0).map(x=>({...x})).sort((a,b)=>b.v-a.v),db=bal.filter(x=>x.v<0).map(x=>({...x,v:-x.v})).sort((a,b)=>b.v-a.v),tr=[];
+  let i=0,j=0;while(i<db.length&&j<cr.length){const m=Math.min(db[i].v,cr[j].v);if(m>0)tr.push([db[i].name,cr[j].name,m]);db[i].v-=m;cr[j].v-=m;if(!db[i].v)i++;if(!cr[j].v)j++}
+  const nopay=D.exp.filter(e=>!by[e.payer]).length;
+  return {by,tot,warn,nM,nB,nA,tr,nopay};
+}
+function dRender(){
+  const P=D.people,c=calc(),all=c.tot.menjar+c.tot.beure+c.tot.tots;
+  const perM=c.nM?Math.round(c.tot.menjar/c.nM):0,perB=c.nB?Math.round(c.tot.beure/c.nB):0,perA=c.nA?Math.round(c.tot.tots/c.nA):0;
+  $('dstats').innerHTML=`<div class="stat"><small>Total gastat</small><b>${eur(all)}</b></div><div class="stat"><small>Menjar per cap</small><b>${eur(perM)}</b><span class="mini">${c.nM} persones</span></div><div class="stat"><small>Beure per cap</small><b>${eur(perB)}</b><span class="mini">${c.nB} persones${c.tot.tots?` · altres ${eur(perA)}`:''}</span></div>`;
+  $('ppl').innerHTML=P.length?P.map(p=>`<tr><td>${esc(p.name)}</td><td><label class="chk"><input type="checkbox" data-pc="${esc(p.id)}" data-k="menjar"${p.menjar?' checked':''}>Menjar</label></td><td><label class="chk"><input type="checkbox" data-pc="${esc(p.id)}" data-k="beure"${p.beure?' checked':''}>Beure</label></td><td style="text-align:right"><button class="x" type="button" data-pd="${esc(p.id)}" aria-label="Treure ${esc(p.name)}">×</button></td></tr>`).join(''):'<tr><td class="note">Encara no hi ha ningú. Afegeix noms o importa els que han votat.</td></tr>';
+  const sel=$('epay'),cur=sel.value;sel.innerHTML='<option value="">Tria qui ha pagat…</option>'+P.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('');sel.value=P.some(p=>p.id===cur)?cur:'';
+  const nm=id=>(P.find(p=>p.id===id)||{}).name||'—';
+  $('exps').innerHTML=D.exp.length?D.exp.slice().sort((a,b)=>b.t-a.t).map(e=>`<tr><td>${esc(e.what||'Sense concepte')}<br><span class="mini">${esc(nm(e.payer))}</span></td><td><span class="tag">${CATN[e.cat]}</span></td><td class="n">${eur(e.cents)}</td><td style="text-align:right"><button class="x" type="button" data-ed="${esc(e.id)}" aria-label="Esborrar despesa">×</button></td></tr>`).join(''):'<tr><td class="note">Encara no hi ha cap despesa.</td></tr>';
+  $('bal').innerHTML=P.length?`<thead><tr><td></td><td class="n mini">Menjar</td><td class="n mini">Beure</td><td class="n mini">Altres</td><td class="n mini">Li toca</td><td class="n mini">Ha pagat</td><td class="n mini">Saldo</td></tr></thead><tbody>`+P.map(p=>{const b=c.by[p.id],v=b.paid-b.owe;return `<tr><td>${esc(p.name)}</td><td class="n">${p.menjar?eur(b.menjar):'<span class="mini">no</span>'}</td><td class="n">${p.beure?eur(b.beure):'<span class="mini">no</span>'}</td><td class="n">${eur(b.tots)}</td><td class="n"><b>${eur(b.owe)}</b></td><td class="n">${eur(b.paid)}</td><td class="n ${v>0?'pos':v<0?'neg':''}">${v>0?'+':''}${eur(v)}</td></tr>`}).join('')+'</tbody>':'';
+  let st=c.tr.map(([a,b,m])=>`<li><b>${esc(a)}</b> paga <b>${eur(m)}</b> a <b>${esc(b)}</b></li>`).join('');
+  if(!st)st=`<li class="note">${D.exp.length?'Tothom està en paus.':'Quan afegeixis despeses, aquí sortirà qui ha de pagar a qui.'}</li>`;
+  if(c.warn.length)st+=`<li class="err">Hi ha despeses que no paga ningú perquè tothom té la casella desmarcada: ${c.warn.map(esc).join(', ')}.</li>`;
+  if(c.nopay)st+=`<li class="err">${c.nopay} despesa${c.nopay>1?'es':''} sense qui l'ha pagat (potser has tret aquella persona).</li>`;
+  $('settle').innerHTML=st;
+  $('ppl').querySelectorAll('[data-pc]').forEach(x=>x.onchange=()=>{const p=P.find(p=>p.id===x.dataset.pc);if(p){p[x.dataset.k]=x.checked;dSave()}});
+  $('ppl').querySelectorAll('[data-pd]').forEach(x=>x.onclick=()=>{if(!x.dataset.armed){x.dataset.armed=1;x.textContent='Segur?';return}D.people=D.people.filter(p=>p.id!==x.dataset.pd);dSave()});
+  $('exps').querySelectorAll('[data-ed]').forEach(x=>x.onclick=()=>{if(!x.dataset.armed){x.dataset.armed=1;x.textContent='Segur?';return}D.exp=D.exp.filter(e=>e.id!==x.dataset.ed);dSave()});
+}
+function addPerson(name){name=String(name||'').trim().slice(0,40);if(!name)return false;if(D.people.some(p=>p.name.toLowerCase()===name.toLowerCase()))return false;D.people.push({id:uidm(),name,menjar:true,beure:true});return true}
+$('addp').addEventListener('submit',e=>{e.preventDefault();if(addPerson($('pname').value)){$('pname').value='';dSave()}else $('pname').focus()});
+$('importv').onclick=async()=>{
+  try{const r=await fetch(API,{cache:'no-store',headers:{'x-admin':adminKey}});if(!r.ok)throw 0;const vs=await r.json();let n=0;(vs||[]).forEach(v=>{if(addPerson(v.name))n++});$('impmsg').textContent=n?`${n} afegit${n>1?'s':''}.`:'Ja hi eren tots.';if(n)dSave()}
+  catch(e){$('impmsg').textContent='No s’han pogut llegir els vots.'}
+};
+$('adde').addEventListener('submit',e=>{
+  e.preventDefault();$('emsg').textContent='';
+  const cents=Math.round(parseFloat(String($('eamt').value).replace(/\s|€/g,'').replace(/\.(?=\d{3}(\D|$))/g,'').replace(',','.'))*100);
+  if(!(cents>0))return $('emsg').textContent='Posa un import vàlid.';
+  if(!$('epay').value)return $('emsg').textContent='Tria qui ha pagat.';
+  D.exp.push({id:uidm(),what:$('ewhat').value.trim().slice(0,60),cents,cat:$('ecat').value,payer:$('epay').value,t:Date.now()});
+  $('ewhat').value='';$('eamt').value='';dSave();
+});
+$('copyd').onclick=async e=>{
+  const c=calc(),P=D.people,all=c.tot.menjar+c.tot.beure+c.tot.tots;
+  let t=`Dinar de Nadal · comptes\nTotal: ${eur(all)}\n`;
+  if(c.nM)t+=`Menjar per cap: ${eur(Math.round(c.tot.menjar/c.nM))}\n`;if(c.nB)t+=`Beure per cap: ${eur(Math.round(c.tot.beure/c.nB))}\n`;
+  t+='\nQui paga a qui:\n'+(c.tr.length?c.tr.map(([a,b,m])=>`• ${a} → ${b}: ${eur(m)}`).join('\n'):'Tothom en paus');
+  try{await navigator.clipboard.writeText(t);e.target.textContent='Copiat!'}catch(x){e.target.textContent='No s’ha pogut copiar'}
+};
+
+function route(){
+  const h=location.hash,view=h==='#resultats'?'res':h==='#diners'?'din':'votar';
+  ['t-votar','t-res','t-din'].forEach(i=>$(i).removeAttribute('aria-current'));$({votar:'t-votar',res:'t-res',din:'t-din'}[view]).setAttribute('aria-current','page');
+  $('v-login').hidden=true;$('v-votar').hidden=view!=='votar';$('v-res').hidden=view!=='res';$('v-din').hidden=view!=='din';
+  if(view==='votar')return;
+  if(!adminKey)return needLogin();
+  if(view==='res')load();else dLoad();
+  $(view==='res'?'v-res':'v-din').scrollIntoView({block:'start'});
+}
 addEventListener('hashchange',route);route();loadMine();
-setInterval(()=>{if(location.hash==='#resultats'&&!document.hidden)load()},20000);
+setInterval(()=>{if(location.hash==='#resultats'&&!document.hidden&&adminKey)load()},20000);
 }
 </script>
 </body>
